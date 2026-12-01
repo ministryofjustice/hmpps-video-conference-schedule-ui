@@ -4,10 +4,21 @@
     <div class="print-only">
 
         <div class="govuk-grid-row">
-            <div class="govuk-grid-column-three-quarters">
+            <div class="govuk-grid-column-one-half">
                 <h2 class="govuk-heading-m">Video room availability: {{ prison.name }}</h2>
+            </div>
+            <div class="govuk-grid-column-one-half govuk-!-text-align-right">
+                <p class="govuk-body-s govuk-!-text-align-right">
+                    Data last updated at {{ now() | formatDate('HH:mm') }} on {{ now() | formatDate('iiii d MMMM yyyy') }}
+                </p>
+            </div>
+        </div>
+
+        <div class="govuk-grid-row">
+            <div class="govuk-grid-column-two-thirds">
                 <p class="govuk-body-s">Each column represents 15 minutes. Times are labelled every 30 minutes. Please note, availability may have changed since this document was printed.</p>
             </div>
+
         </div>
 
         <div class="govuk-grid-row">
@@ -15,9 +26,18 @@
                 <h3 class="govuk-heading-s">{{ date | formatDate('iiii d MMMM yyyy') }}</h3>
             </div>
             <div class="govuk-grid-column-one-half govuk-!-text-align-right">
-                <p class="govuk-body-s govuk-!-text-align-right">
-                    Printed at {{ now() | formatDate('HH:mm') }} on {{ now() | formatDate('iiii d MMMM yyyy') }}
-                </p>
+                {# Key to blocks on screen #}
+                <div class="app-print-availability__key-grid govuk-body-s govuk-!-text-align-right">
+                    <span class="govuk-!-font-weight-bold">Key:</span>
+                    <div class="app-print-availability__key-item">
+                        <span class="app-print-availability__key app-print-availability__key--booked"></span>
+                        Booked
+                    </div>
+                    <div class="app-print-availability__key-item">
+                        <span class="app-print-availability__key app-print-availability__key--available"></span>
+                        Available
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -69,31 +89,6 @@
             {# Number of rooms shown #}
             <div class="govuk-grid-column-two-thirds">
                 <p class="govuk-body"><span class="govuk-!-font-weight-bold">{{ rooms.length if rooms.length else 0 }}</span> rooms listed</p>
-            </div>
-
-            {# Key to blocks on screen #}
-            <div class="govuk-grid-column-one-third">
-
-                <div class="app-print-availability__key-grid govuk-body-s govuk-!-text-align-right">
-                    {# Top Left #}
-                    <div class="govuk-!-font-weight-bold">Key:</div>
-
-                    {# Top Right #}
-                    <div class="app-print-availability__key-item">
-                        <span class="app-print-availability__key app-print-availability__key--booked"></span>
-                        Booked
-                    </div>
-
-                    {# Bottom Left (Empty) #}
-                    <div aria-hidden="true"></div>
-
-                    {# Bottom Right #}
-                    <div class="app-print-availability__key-item">
-                        <span class="app-print-availability__key app-print-availability__key--available"></span>
-                        Available
-                    </div>
-                </div>
-
             </div>
         </div>
     </div>
