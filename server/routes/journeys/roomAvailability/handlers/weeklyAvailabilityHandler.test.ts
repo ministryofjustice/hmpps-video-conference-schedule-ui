@@ -466,34 +466,6 @@ describe('GET', () => {
       })
   })
 
-  it.each([
-    ['2026-06-01', '01/06/2026'],
-    ['2026-06-02', '02/06/2026'],
-    ['2026-06-03', '03/06/2026'],
-    ['2026-06-04', '04/06/2026'],
-    ['2026-06-05', '05/06/2026'],
-    ['2026-06-06', '08/06/2026'],
-    ['2026-06-07', '08/06/2026'],
-  ])('should render a hidden initial date input to track date changes (%s)', (date, formattedDate) => {
-    roomAvailabilityService.getRoomAvailability.mockResolvedValue({
-      roomAvailability: morningRoomAvailability,
-      roomBookings: [],
-    })
-
-    return request(app)
-      .get(`/room-availability?period=AM&date=${date}`)
-      .expect('Content-Type', /html/)
-      .expect(res => {
-        const $ = load(res.text)
-
-        const element = getByDataQa($, 'initial-date-input')
-        expect(element.length).toEqual(1)
-        expect(element.attr()['type']).toEqual('hidden')
-        expect(element.attr()['name']).toEqual('initialDate')
-        expect(element.attr()['value']).toEqual(formattedDate)
-      })
-  })
-
   it('should render a hidden day of the week hash input to track hash changes', () => {
     roomAvailabilityService.getRoomAvailability.mockResolvedValue({
       roomAvailability: morningRoomAvailability,
@@ -679,41 +651,16 @@ describe('POST', () => {
     `should include the day of the week query param (%s) in the redirect`,
     hash => {
       const date = '01/06/2026'
-      const period = 'AM'
       const parsedDate = '2026-06-01'
+      const period = 'AM'
 
       return request(app)
-        .post('/room-availability')
-        .send({ date, period, initialDate: date, hash })
+        .post(`/room-availability?date=${parsedDate}`)
+        .send({ date, period, hash })
         .expect(302)
         .expect('location', `room-availability?date=${parsedDate}&period=${period}&hash=${hash}#`)
     },
   )
-
-  it(`should not include the day of the week query param in the redirect if only initial date is provided`, () => {
-    const date = '01/06/2026'
-    const period = 'AM'
-    const parsedDate = '2026-06-01'
-
-    return request(app)
-      .post('/room-availability')
-      .send({ date, period, initialDate: date })
-      .expect(302)
-      .expect('location', `room-availability?date=${parsedDate}&period=${period}#`)
-  })
-
-  it(`should not include the day of the week query param in the redirect if only day of the week hash is provided`, () => {
-    const date = '01/06/2026'
-    const parsedDate = '2026-06-01'
-    const period = 'AM'
-    const hash = 'monday'
-
-    return request(app)
-      .post('/room-availability')
-      .send({ date, period, hash })
-      .expect(302)
-      .expect('location', `room-availability?date=${parsedDate}&period=${period}#`)
-  })
 
   it(`should not include the day of the week query param in the redirect if day of the week hash is invalid`, () => {
     const date = '01/06/2026'
@@ -722,23 +669,23 @@ describe('POST', () => {
     const hash = 'invalid'
 
     return request(app)
-      .post('/room-availability')
-      .send({ date, period, initialDate: date, hash })
+      .post(`/room-availability?date=${parsedDate}`)
+      .send({ date, period, hash })
       .expect(302)
       .expect('location', `room-availability?date=${parsedDate}&period=${period}#`)
   })
 
   it(`should not include the day of the week query param in the redirect if date and initial date are different`, () => {
-    const date = '02/06/2026'
-    const parsedDate = '2026-06-02'
+    const parsedDateOne = '2026-06-01'
+    const dateTwo = '02/06/2026'
+    const parsedDateTwo = '2026-06-02'
     const period = 'AM'
-    const initialDate = '01/06/2026'
     const hash = 'wednesday'
 
     return request(app)
-      .post('/room-availability')
-      .send({ date, period, initialDate, hash })
+      .post(`/room-availability?date=${parsedDateOne}`)
+      .send({ date: dateTwo, period, hash })
       .expect(302)
-      .expect('location', `room-availability?date=${parsedDate}&period=${period}#`)
+      .expect('location', `room-availability?date=${parsedDateTwo}&period=${period}#`)
   })
 })

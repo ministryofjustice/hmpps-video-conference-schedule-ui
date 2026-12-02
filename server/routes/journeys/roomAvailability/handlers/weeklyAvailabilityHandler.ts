@@ -1,6 +1,6 @@
 import { Request, Response } from 'express'
 import { Expose, Transform } from 'class-transformer'
-import { IsNotEmpty, IsOptional } from 'class-validator'
+import { IsNotEmpty } from 'class-validator'
 import {
   endOfDay,
   formatDate,
@@ -28,14 +28,6 @@ import IsWeekDay from '../../../validators/isWeekDay'
 import TelemetryService from '../../../../services/telemetryService'
 
 class Body {
-  @Expose()
-  @Transform(({ value }) => parseDatePickerDate(value))
-  @IsOptional()
-  @IsValidDate({ message: 'Enter a valid date' })
-  @IsNotEmpty({ message: 'Enter a date' })
-  @IsWeekDay({ message: 'Select a working day' })
-  initialDate: Date | null
-
   @Expose()
   @Transform(({ value }) => parseDatePickerDate(value))
   @IsValidDate({ message: 'Enter a valid date' })
@@ -68,9 +60,7 @@ export default class WeeklyAvailabilityHandler implements PageHandler {
 
     if (enabledPrisons && enabledPrisons.includes(user.activeCaseLoadId)) {
       const prison = req.middleware!.prison!
-      const dateFromQueryParam = new Date(req.query.date?.toString())
-      const date = startOfDay(isValid(dateFromQueryParam) ? dateFromQueryParam : new Date())
-      const weekDay = isWeekend(date) ? nextMonday(date) : date
+      const weekDay = this.getDateFromQuery(req)
       const period: Period = <Period>req.query.period || 'AM'
       const { monday, friday } = this.startAndEndOfWeek(weekDay)
       const hash = parseHash(req.query.hash) ?? VALID_HASH_VALUES[weekDay.getDay() - 1] ?? null
@@ -96,7 +86,7 @@ export default class WeeklyAvailabilityHandler implements PageHandler {
 
       const eventToRecord = {
         prisonCode: prison.code,
-        date: formatDate(date, 'yyyy-MM-dd'),
+        date: formatDate(weekDay, 'yyyy-MM-dd'),
         period,
         userId: user?.userId,
         userUuid: user?.userUuid,
@@ -105,11 +95,10 @@ export default class WeeklyAvailabilityHandler implements PageHandler {
       this.telemetryService.trackEvent('get-weekly-room-availability-page', eventToRecord)
 
       res.render('pages/roomAvailability/weeklyAvailability', {
-        restoreHash: hash ?? '',
-
         prison,
         date: weekDay,
         period,
+        restoreHash: hash ?? '',
         appointmentsLink: `${config.activitiesAndAppointmentsUrl}/appointments/create/start-group`,
         monday,
         tuesday: nextTuesday(monday),
@@ -142,13 +131,14 @@ export default class WeeklyAvailabilityHandler implements PageHandler {
   }
 
   POST = async (req: Request, res: Response) => {
-    const { initialDate, date, period, hash } = req.body as Body
+    const initialDate = this.getDateFromQuery(req)
+    const { date, period, hash } = req.body as Body
     const queryParams = new URLSearchParams({
       date: formatDate(date, 'yyyy-MM-dd'),
       period,
     })
 
-    if (initialDate && hash && isEqual(initialDate, date)) {
+    if (hash && isEqual(initialDate, date)) {
       queryParams.set('hash', hash)
     }
 
@@ -170,6 +160,13 @@ export default class WeeklyAvailabilityHandler implements PageHandler {
       monday: previousMonday(date),
       friday: nextFriday(previousMonday(date)),
     }
+  }
+
+  private getDateFromQuery = (req: Request): Date => {
+    const dateFromQueryParam = new Date(req.query.date?.toString())
+    const date = startOfDay(isValid(dateFromQueryParam) ? dateFromQueryParam : new Date())
+    const weekDay = isWeekend(date) ? nextMonday(date) : date
+    return weekDay
   }
 }
 
