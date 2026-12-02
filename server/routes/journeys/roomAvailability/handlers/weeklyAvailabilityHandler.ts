@@ -180,7 +180,7 @@ type Hash = (typeof VALID_HASH_VALUES)[number]
 const parseHash = (hash: unknown): Hash | null => {
   if (typeof hash !== 'string') return null
   const hashWithNoPrefix = hash.replace(/^#/, '')
-  const validHashValues: readonly string [] = VALID_HASH_VALUES
+  const validHashValues: readonly string[] = VALID_HASH_VALUES
   const index = validHashValues.indexOf(hashWithNoPrefix)
   return index !== -1 ? VALID_HASH_VALUES[index] : null
 }
