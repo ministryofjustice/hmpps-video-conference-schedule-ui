@@ -128,7 +128,9 @@ test.describe('Room Availability', () => {
     await availabilityCheckerPage.assertSessionSelected(Session.AFTERNOON)
     await availabilityCheckerPage.assertWeekDayTabSelected(WeekDay.MONDAY)
 
-    await expect(page).toHaveURL(`/room-availability?date=${formatDate(subWeeks(monday, 1), 'yyyy-MM-dd')}&period=PM#`)
+    await expect(page).toHaveURL(
+      `/room-availability?date=${formatDate(subWeeks(monday, 1), 'yyyy-MM-dd')}&period=PM#monday`,
+    )
   })
 
   test('User can view previous, current and next week on the room availability', async ({ page }) => {
