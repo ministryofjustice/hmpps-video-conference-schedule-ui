@@ -13,6 +13,8 @@
 .govuk-table {
   .govuk-table__header {
     @extend .govuk-table__header;
+    border-bottom: 1px solid #cecece;
+    border-top: 1px solid #cecece;
 
     &--no-border-top {
       border-top: none;
@@ -44,6 +46,7 @@
 
 .app-print-availability__col-header {
   border-right: 1px solid #cecece;
+  border-bottom: 1px solid #cecece;
 
   &:nth-child(#{"2n of " + &}) {
     border-right-color: #767676;
@@ -57,10 +60,12 @@
 
 .app-print-availability__row-header {
   border-right: 1px solid #767676;
+  border-bottom: 1px solid #cecece;
 }
 
 .app-print-availability__cell {
   border-right: 1px solid #cecece;
+  border-bottom: 1px solid #cecece;
   padding: 0px;
 
   &:nth-child(#{"4n of " + &}) {
@@ -141,6 +146,10 @@
 @media print {
   %app-\!-display-contents-print {
     display: contents !important;
+  }
+
+  .govuk-table__header {
+    border-bottom: 1px solid #cecece;
   }
 }
 
