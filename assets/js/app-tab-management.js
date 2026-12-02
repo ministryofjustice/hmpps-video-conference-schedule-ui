@@ -1,6 +1,16 @@
+export function AppSaveHash(input) {
+  if (!(input instanceof HTMLInputElement)) {
+    return
+  }
+
+  window.addEventListener('hashchange', function () {
+    input.value = window.location.hash
+  })
+}
+
 var VALID_HASH_VALUES = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday']
 
-function AppRestoreHash(element) {
+export function AppRestoreHash(element) {
   var url = new URL(window.location.href)
   url.searchParams.delete('hash')
   window.history.replaceState(null, '', url)
@@ -32,5 +42,3 @@ function AppRestoreHash(element) {
     tab.click()
   }, 0)
 }
-
-export { AppRestoreHash }

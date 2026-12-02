@@ -1,6 +1,5 @@
 import { nodeListForEach } from './utils'
-import { AppRestoreHash } from './app-restore-hash'
-import { AppSaveHash } from './app-save-hash'
+import { AppRestoreHash, AppSaveHash } from './app-tab-management'
 import AutoComplete from './autocomplete'
 import RefreshButton from './refresh-button'
 import { PrintButton, ExportButton } from './print-and-export'
