@@ -1,5 +1,5 @@
 import { nodeListForEach } from './utils'
-import { AppRestoreHash, AppSaveHash } from './app-tab-management'
+import { AppRestoreTab, AppSaveHash } from './app-tab-management'
 import AutoComplete from './autocomplete'
 import RefreshButton from './refresh-button'
 import { PrintButton, ExportButton } from './print-and-export'
@@ -43,9 +43,9 @@ function initAll() {
     new AppSaveHash($appSaveHash)
   })
 
-  var $appRestoreHash = document.querySelectorAll('[data-module="app-restore-hash"]')
-  nodeListForEach($appRestoreHash, function ($appRestoreHash) {
-    new AppRestoreHash($appRestoreHash)
+  var $appRestoreTab = document.querySelectorAll('[data-module="app-restore-tab"]')
+  nodeListForEach($appRestoreTab, function ($appRestoreTab) {
+    new AppRestoreTab($appRestoreTab)
   })
 
   initSchedule()

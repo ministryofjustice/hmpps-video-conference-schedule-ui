@@ -499,10 +499,10 @@ describe('GET', () => {
         .expect(res => {
           const $ = load(res.text)
 
-          const element = getByDataQa($, 'app-restore-hash')
+          const element = getByDataQa($, 'app-restore-tab')
           expect(element.length).toEqual(1)
-          expect(element.attr()['data-module']).toEqual('app-restore-hash')
-          expect(element.attr()['data-hash']).toEqual(hash)
+          expect(element.attr()['data-module']).toEqual('app-restore-tab')
+          expect(element.attr()['data-tab-id']).toEqual(hash)
         })
     },
   )
@@ -529,10 +529,10 @@ describe('GET', () => {
         .expect(res => {
           const $ = load(res.text)
 
-          const element = getByDataQa($, 'app-restore-hash')
+          const element = getByDataQa($, 'app-restore-tab')
           expect(element.length).toEqual(1)
-          expect(element.attr()['data-module']).toEqual('app-restore-hash')
-          expect(element.attr()['data-hash']).toEqual(hash)
+          expect(element.attr()['data-module']).toEqual('app-restore-tab')
+          expect(element.attr()['data-tab-id']).toEqual(hash)
         })
     },
   )
@@ -559,10 +559,10 @@ describe('GET', () => {
         .expect(res => {
           const $ = load(res.text)
 
-          const element = getByDataQa($, 'app-restore-hash')
+          const element = getByDataQa($, 'app-restore-tab')
           expect(element.length).toEqual(1)
-          expect(element.attr()['data-module']).toEqual('app-restore-hash')
-          expect(element.attr()['data-hash']).toEqual(hash)
+          expect(element.attr()['data-module']).toEqual('app-restore-tab')
+          expect(element.attr()['data-tab-id']).toEqual(hash)
         })
     },
   )
