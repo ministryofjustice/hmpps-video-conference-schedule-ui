@@ -15,6 +15,8 @@
 {% set pageTitle = "Check video room availability: " + prison.name %}
 {% set bodyClasses = "app-page-a4-landscape" %}
 
+{% set initialDate = formResponses.date or date | formatDate('dd/MM/yyyy') or now() | formatDate('dd/MM/yyyy') %}
+
 {% block content %}
     <div class="govuk-grid-row govuk-!-display-none-print">
         <div class="govuk-grid-column-two-thirds">
@@ -25,6 +27,11 @@
         <div class="govuk-grid-column-full">
             <form method='POST'>
                 <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+
+                <input data-qa="initial-date-input" type="hidden" name="initialDate" value="{{ initialDate }}" />
+
+                <input data-qa="hash-input" data-module="app-save-hash" type="hidden" name="hash" />
+
                 <div class="govuk-grid-row">
                     <div class="govuk-grid-column-one-quarter">
                         {{ mojDatePicker({
@@ -39,7 +46,7 @@
                             },
                             excludedDays: "saturday sunday",
                             errorMessage: validationErrors | findError('date'),
-                            value: formResponses.date or date | formatDate('dd/MM/yyyy') or now() | formatDate('dd/MM/yyyy')
+                            value: initialDate
                         }) }}
                     </div>
                     <div class="govuk-grid-column-one-half">
@@ -125,7 +132,7 @@
                 ]
             }) }}
 
-            <div class="app-tabs-wrapper">
+            <div data-qa="app-restore-hash" data-module="app-restore-hash" data-hash="{{ restoreHash }}" class="app-tabs-wrapper">
 
                 {# The print link to display the full day availability - feature switched #}
                 {% if printViewAvailability %}

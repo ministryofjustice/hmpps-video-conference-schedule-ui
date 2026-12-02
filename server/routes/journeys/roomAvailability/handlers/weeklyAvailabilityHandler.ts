@@ -1,9 +1,10 @@
 import { Request, Response } from 'express'
 import { Expose, Transform } from 'class-transformer'
-import { IsNotEmpty } from 'class-validator'
+import { IsNotEmpty, IsOptional } from 'class-validator'
 import {
   endOfDay,
   formatDate,
+  isEqual,
   isMonday,
   isValid,
   isWeekend,
@@ -29,6 +30,14 @@ import TelemetryService from '../../../../services/telemetryService'
 class Body {
   @Expose()
   @Transform(({ value }) => parseDatePickerDate(value))
+  @IsOptional()
+  @IsValidDate({ message: 'Enter a valid date' })
+  @IsNotEmpty({ message: 'Enter a date' })
+  @IsWeekDay({ message: 'Select a working day' })
+  initialDate: Date | null
+
+  @Expose()
+  @Transform(({ value }) => parseDatePickerDate(value))
   @IsValidDate({ message: 'Enter a valid date' })
   @IsNotEmpty({ message: 'Enter a date' })
   @IsWeekDay({ message: 'Select a working day' })
@@ -37,6 +46,10 @@ class Body {
   @Expose()
   @IsNotEmpty({ message: 'Select a session' })
   period: string
+
+  @Expose()
+  @Transform(({ value }) => parseHash(value))
+  hash: Hash | null
 }
 
 export default class WeeklyAvailabilityHandler implements PageHandler {
@@ -60,6 +73,7 @@ export default class WeeklyAvailabilityHandler implements PageHandler {
       const weekDay = isWeekend(date) ? nextMonday(date) : date
       const period: Period = <Period>req.query.period || 'AM'
       const { monday, friday } = this.startAndEndOfWeek(weekDay)
+      const hash = parseHash(req.query.hash) ?? VALID_HASH_VALUES[weekDay.getDay() - 1] ?? null
 
       // Screen and print view availability/booking data returned in same operation
       const { roomAvailability, roomBookings } = await this.roomAvailabilityService.getRoomAvailability(
@@ -91,6 +105,8 @@ export default class WeeklyAvailabilityHandler implements PageHandler {
       this.telemetryService.trackEvent('get-weekly-room-availability-page', eventToRecord)
 
       res.render('pages/roomAvailability/weeklyAvailability', {
+        restoreHash: hash ?? '',
+
         prison,
         date: weekDay,
         period,
@@ -126,11 +142,15 @@ export default class WeeklyAvailabilityHandler implements PageHandler {
   }
 
   POST = async (req: Request, res: Response) => {
-    const { date, period } = req.body
+    const { initialDate, date, period, hash } = req.body as Body
     const queryParams = new URLSearchParams({
       date: formatDate(date, 'yyyy-MM-dd'),
       period,
     })
+
+    if (initialDate && hash && isEqual(initialDate, date)) {
+      queryParams.set('hash', hash)
+    }
 
     // If a tab has been select prior to POST it is remembered; this makes sure it is overridden.
     const overrideTabAnchorNavigation = '#'
@@ -151,4 +171,16 @@ export default class WeeklyAvailabilityHandler implements PageHandler {
       friday: nextFriday(previousMonday(date)),
     }
   }
+}
+
+const VALID_HASH_VALUES = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'] as const
+
+type Hash = (typeof VALID_HASH_VALUES)[number]
+
+const parseHash = (hash: unknown): Hash | null => {
+  if (typeof hash !== 'string') return null
+  const hashWithNoPrefix = hash.replace(/^#/, '')
+  const validHashValues: readonly string [] = VALID_HASH_VALUES
+  const index = validHashValues.indexOf(hashWithNoPrefix)
+  return index !== -1 ? VALID_HASH_VALUES[index] : null
 }
