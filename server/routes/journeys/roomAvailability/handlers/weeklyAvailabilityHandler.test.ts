@@ -465,6 +465,107 @@ describe('GET', () => {
         expect(getByDataQa($, 'friday_tab').text().trim()).toEqual('Fri 2 Jan')
       })
   })
+
+  it('should render a hidden day of the week hash input to track hash changes', () => {
+    roomAvailabilityService.getRoomAvailability.mockResolvedValue({
+      roomAvailability: morningRoomAvailability,
+      roomBookings: [],
+    })
+
+    return request(app)
+      .get(`/room-availability?period=AM&date=2026-06-01`)
+      .expect('Content-Type', /html/)
+      .expect(res => {
+        const $ = load(res.text)
+
+        const element = getByDataQa($, 'hash-input')
+        expect(element.length).toEqual(1)
+        expect(element.attr()['type']).toEqual('hidden')
+        expect(element.attr()['name']).toEqual('hash')
+      })
+  })
+
+  it.each(['monday', 'tuesday', 'wednesday', 'thursday', 'friday'])(
+    'should render the day of the week hash to restore (%s) from the query param',
+    hash => {
+      roomAvailabilityService.getRoomAvailability.mockResolvedValue({
+        roomAvailability: morningRoomAvailability,
+        roomBookings: [],
+      })
+
+      return request(app)
+        .get(`/room-availability?period=AM&date=2026-06-01&hash=${hash}`)
+        .expect('Content-Type', /html/)
+        .expect(res => {
+          const $ = load(res.text)
+
+          const element = getByDataQa($, 'app-restore-tab')
+          expect(element.length).toEqual(1)
+          expect(element.attr()['data-module']).toEqual('app-restore-tab')
+          expect(element.attr()['data-tab-id']).toEqual(hash)
+        })
+    },
+  )
+
+  it.each([
+    ['2026-06-01', 'monday'],
+    ['2026-06-02', 'tuesday'],
+    ['2026-06-03', 'wednesday'],
+    ['2026-06-04', 'thursday'],
+    ['2026-06-05', 'friday'],
+    ['2026-06-06', 'monday'],
+    ['2026-06-07', 'monday'],
+  ])(
+    'should render the day of the week hash to restore (%s) from the date (%s) if the query param is invalid',
+    (date, hash) => {
+      roomAvailabilityService.getRoomAvailability.mockResolvedValue({
+        roomAvailability: morningRoomAvailability,
+        roomBookings: [],
+      })
+
+      return request(app)
+        .get(`/room-availability?period=AM&date=${date}&hash=invalid`)
+        .expect('Content-Type', /html/)
+        .expect(res => {
+          const $ = load(res.text)
+
+          const element = getByDataQa($, 'app-restore-tab')
+          expect(element.length).toEqual(1)
+          expect(element.attr()['data-module']).toEqual('app-restore-tab')
+          expect(element.attr()['data-tab-id']).toEqual(hash)
+        })
+    },
+  )
+
+  it.each([
+    ['monday', '2026-06-01'],
+    ['tuesday', '2026-06-02'],
+    ['wednesday', '2026-06-03'],
+    ['thursday', '2026-06-04'],
+    ['friday', '2026-06-05'],
+    ['monday', '2026-06-06'],
+    ['monday', '2026-06-07'],
+  ])(
+    'should render the day of the week hash to restore (%s) from the date (%s) if no query param provided',
+    (hash, date) => {
+      roomAvailabilityService.getRoomAvailability.mockResolvedValue({
+        roomAvailability: morningRoomAvailability,
+        roomBookings: [],
+      })
+
+      return request(app)
+        .get(`/room-availability?period=AM&date=${date}`)
+        .expect('Content-Type', /html/)
+        .expect(res => {
+          const $ = load(res.text)
+
+          const element = getByDataQa($, 'app-restore-tab')
+          expect(element.length).toEqual(1)
+          expect(element.attr()['data-module']).toEqual('app-restore-tab')
+          expect(element.attr()['data-tab-id']).toEqual(hash)
+        })
+    },
+  )
 })
 
 describe('POST', () => {
@@ -544,5 +645,47 @@ describe('POST', () => {
           },
         ])
       })
+  })
+
+  it.each(['monday', 'tuesday', 'wednesday', 'thursday', 'friday'])(
+    `should include the day of the week query param (%s) in the redirect`,
+    hash => {
+      const date = '01/06/2026'
+      const parsedDate = '2026-06-01'
+      const period = 'AM'
+
+      return request(app)
+        .post(`/room-availability?date=${parsedDate}`)
+        .send({ date, period, hash })
+        .expect(302)
+        .expect('location', `room-availability?date=${parsedDate}&period=${period}&hash=${hash}#`)
+    },
+  )
+
+  it(`should not include the day of the week query param in the redirect if day of the week hash is invalid`, () => {
+    const date = '01/06/2026'
+    const parsedDate = '2026-06-01'
+    const period = 'AM'
+    const hash = 'invalid'
+
+    return request(app)
+      .post(`/room-availability?date=${parsedDate}`)
+      .send({ date, period, hash })
+      .expect(302)
+      .expect('location', `room-availability?date=${parsedDate}&period=${period}#`)
+  })
+
+  it(`should not include the day of the week query param in the redirect if date and initial date are different`, () => {
+    const parsedDateOne = '2026-06-01'
+    const dateTwo = '02/06/2026'
+    const parsedDateTwo = '2026-06-02'
+    const period = 'AM'
+    const hash = 'wednesday'
+
+    return request(app)
+      .post(`/room-availability?date=${parsedDateOne}`)
+      .send({ date: dateTwo, period, hash })
+      .expect(302)
+      .expect('location', `room-availability?date=${parsedDateTwo}&period=${period}#`)
   })
 })

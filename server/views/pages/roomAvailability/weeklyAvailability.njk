@@ -25,6 +25,9 @@
         <div class="govuk-grid-column-full">
             <form method='POST'>
                 <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+
+                <input data-qa="hash-input" data-module="app-save-hash" type="hidden" name="hash" />
+
                 <div class="govuk-grid-row">
                     <div class="govuk-grid-column-one-quarter">
                         {{ mojDatePicker({
@@ -125,7 +128,7 @@
                 ]
             }) }}
 
-            <div class="app-tabs-wrapper">
+            <div data-qa="app-restore-tab" data-module="app-restore-tab" data-tab-id="{{ restoreTabId }}" class="app-tabs-wrapper">
 
                 {# The print link to display the full day availability - feature switched #}
                 {% if printViewAvailability %}
