@@ -13,8 +13,8 @@
 .govuk-table {
   .govuk-table__header {
     @extend .govuk-table__header;
-    border-bottom: 1px solid #cecece;
-    border-top: 1px solid #cecece;
+    border-bottom: 1px solid govuk-colour("black", $variant: "tint-80");
+    border-top: 1px solid govuk-colour("black", $variant: "tint-80");
 
     &--no-border-top {
       border-top: none;
@@ -32,7 +32,7 @@
 }
 
 .booked {
-  background-color: govuk-tint(govuk-colour('black'), 50%);
+  background-color: govuk-colour("black", $variant: "tint-80");
   print-color-adjust: exact;
 }
 
@@ -45,8 +45,8 @@
 }
 
 .app-print-availability__col-header {
-  border-right: 1px solid #cecece;
-  border-bottom: 1px solid #cecece;
+  border-right: 1px solid govuk-colour("black", $variant: "tint-80");
+  border-bottom: 1px solid govuk-colour("black", $variant: "tint-80");
 
   &:nth-child(#{"2n of " + &}) {
     border-right-color: #767676;
@@ -60,12 +60,12 @@
 
 .app-print-availability__row-header {
   border-right: 1px solid #767676;
-  border-bottom: 1px solid #cecece;
+  border-bottom: 1px solid govuk-colour("black", $variant: "tint-80");
 }
 
 .app-print-availability__cell {
-  border-right: 1px solid #cecece;
-  border-bottom: 1px solid #cecece;
+  border-right: 1px solid govuk-colour("black", $variant: "tint-80");
+  border-bottom: 1px solid govuk-colour("black", $variant: "tint-80");
   padding: 0px;
 
   &:nth-child(#{"4n of " + &}) {
@@ -82,7 +82,7 @@
 }
 
 .app-print-availability__booked {
-  background-color: govuk-tint(govuk-colour('black'), 50%);
+  background-color: govuk-colour('black', $variant: "tint-50");
   print-color-adjust: exact;
   height: 100%;
 }
@@ -112,8 +112,8 @@
   }
 
   &--booked {
-    background-color: govuk-tint(govuk-colour('black'), 50%);
-    border: 1px solid govuk-tint(govuk-colour('black'), 50%);
+    background-color: govuk-colour('black', $variant: "tint-50");
+    border: 1px solid govuk-colour('black', $variant: "tint-50");
   }
 }
 
@@ -149,7 +149,7 @@
   }
 
   .govuk-table__header {
-    border-bottom: 1px solid #cecece;
+    border-bottom: 1px solid govuk-colour("black", $variant: "tint-80");
   }
 }
 

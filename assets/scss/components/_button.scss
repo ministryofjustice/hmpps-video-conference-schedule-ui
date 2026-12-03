@@ -3,8 +3,8 @@ $button-shadow-size: 2px;
 .govuk-button--blue {
   background-color: govuk-colour('blue');
 
-  $govuk-blue-button-shadow-colour: govuk-shade(govuk-colour('blue'), 40%);
-  $govuk-blue-button-hover-colour: govuk-shade(govuk-colour('blue'), 20%);
+  $govuk-blue-button-shadow-colour: govuk-colour('blue', $variant: "shade-50");
+  $govuk-blue-button-hover-colour: govuk-colour('blue', $variant: "shade-25");
   box-shadow: 0 $button-shadow-size 0 $govuk-blue-button-shadow-colour;
 
   &,
