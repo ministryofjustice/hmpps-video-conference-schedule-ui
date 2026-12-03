@@ -33,7 +33,7 @@
     }
 
     &__check-availability {
-      @extend .govuk-tag--blue
+      @extend .govuk-tag--blue !optional
     }
   }
 }
