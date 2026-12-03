@@ -1,4 +1,5 @@
 import { nodeListForEach } from './utils'
+import { AppRestoreTab, AppSaveHash } from './app-tab-management'
 import AutoComplete from './autocomplete'
 import RefreshButton from './refresh-button'
 import { PrintButton, ExportButton } from './print-and-export'
@@ -35,6 +36,16 @@ function initAll() {
   var $showHideLinkButtons = document.querySelectorAll('[class*=hmpps-show-hide-link-button]')
   nodeListForEach($showHideLinkButtons, function ($showHideLinkButton) {
     new ShowHideLinkButton($showHideLinkButton)
+  })
+
+  var $appSaveHash = document.querySelectorAll('[data-module="app-save-hash"]')
+  nodeListForEach($appSaveHash, function ($appSaveHash) {
+    new AppSaveHash($appSaveHash)
+  })
+
+  var $appRestoreTab = document.querySelectorAll('[data-module="app-restore-tab"]')
+  nodeListForEach($appRestoreTab, function ($appRestoreTab) {
+    new AppRestoreTab($appRestoreTab)
   })
 
   initSchedule()

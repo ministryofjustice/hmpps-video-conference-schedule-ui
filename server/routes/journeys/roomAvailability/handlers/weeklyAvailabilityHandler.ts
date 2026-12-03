@@ -4,6 +4,7 @@ import { IsNotEmpty } from 'class-validator'
 import {
   endOfDay,
   formatDate,
+  isEqual,
   isMonday,
   isValid,
   isWeekend,
@@ -37,6 +38,10 @@ class Body {
   @Expose()
   @IsNotEmpty({ message: 'Select a session' })
   period: string
+
+  @Expose()
+  @Transform(({ value }) => parseHash(value))
+  hash: Hash | null
 }
 
 export default class WeeklyAvailabilityHandler implements PageHandler {
@@ -55,11 +60,15 @@ export default class WeeklyAvailabilityHandler implements PageHandler {
 
     if (enabledPrisons && enabledPrisons.includes(user.activeCaseLoadId)) {
       const prison = req.middleware!.prison!
-      const dateFromQueryParam = new Date(req.query.date?.toString())
-      const date = startOfDay(isValid(dateFromQueryParam) ? dateFromQueryParam : new Date())
-      const weekDay = isWeekend(date) ? nextMonday(date) : date
+      const weekDay = this.getDateFromQuery(req)
       const period: Period = <Period>req.query.period || 'AM'
       const { monday, friday } = this.startAndEndOfWeek(weekDay)
+
+      // If the hash quary param was set render this into to restore tab
+      // functionallity in the page. If the hash query param was not set use the
+      // date to pick the day.
+
+      const hash = parseHash(req.query.hash) ?? VALID_HASH_VALUES[weekDay.getDay() - 1] ?? null
 
       // Screen and print view availability/booking data returned in same operation
       const { roomAvailability, roomBookings } = await this.roomAvailabilityService.getRoomAvailability(
@@ -82,7 +91,7 @@ export default class WeeklyAvailabilityHandler implements PageHandler {
 
       const eventToRecord = {
         prisonCode: prison.code,
-        date: formatDate(date, 'yyyy-MM-dd'),
+        date: formatDate(weekDay, 'yyyy-MM-dd'),
         period,
         userId: user?.userId,
         userUuid: user?.userUuid,
@@ -94,6 +103,7 @@ export default class WeeklyAvailabilityHandler implements PageHandler {
         prison,
         date: weekDay,
         period,
+        restoreTabId: hash ?? '',
         appointmentsLink: `${config.activitiesAndAppointmentsUrl}/appointments/create/start-group`,
         monday,
         tuesday: nextTuesday(monday),
@@ -126,11 +136,20 @@ export default class WeeklyAvailabilityHandler implements PageHandler {
   }
 
   POST = async (req: Request, res: Response) => {
-    const { date, period } = req.body
+    const initialDate = this.getDateFromQuery(req)
+    const { date, period, hash } = req.body as Body
     const queryParams = new URLSearchParams({
       date: formatDate(date, 'yyyy-MM-dd'),
       period,
     })
+
+    // Forward the hash as a query param if it was included in the body, unless
+    // the date picker has been used, determined by checking the submitted date
+    // from the body and the original date from the query.
+
+    if (hash && isEqual(initialDate, date)) {
+      queryParams.set('hash', hash)
+    }
 
     // If a tab has been select prior to POST it is remembered; this makes sure it is overridden.
     const overrideTabAnchorNavigation = '#'
@@ -151,4 +170,23 @@ export default class WeeklyAvailabilityHandler implements PageHandler {
       friday: nextFriday(previousMonday(date)),
     }
   }
+
+  private getDateFromQuery = (req: Request): Date => {
+    const dateFromQueryParam = new Date(req.query.date?.toString())
+    const date = startOfDay(isValid(dateFromQueryParam) ? dateFromQueryParam : new Date())
+    const weekDay = isWeekend(date) ? nextMonday(date) : date
+    return weekDay
+  }
+}
+
+const VALID_HASH_VALUES = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'] as const
+
+type Hash = (typeof VALID_HASH_VALUES)[number]
+
+const parseHash = (hash: unknown): Hash | null => {
+  if (typeof hash !== 'string') return null
+  const hashWithNoPrefix = hash.replace(/^#/, '')
+  const validHashValues: readonly string[] = VALID_HASH_VALUES
+  const index = validHashValues.indexOf(hashWithNoPrefix)
+  return index !== -1 ? VALID_HASH_VALUES[index] : null
 }
