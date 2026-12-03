@@ -33,7 +33,8 @@
     }
 
     &__check-availability {
-      @extend .govuk-tag--blue
+      // blue is the default colour
+      @extend .govuk-tag
     }
   }
 }
